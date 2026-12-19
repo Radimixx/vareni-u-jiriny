@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Vaření u Jiřiny</title>
+<style>
+  :root {
+    --akcent: #ff7a45; --akcent2: #ffb347; --zelena: #2ecc71; --cervena: #ff4d4d;
+    --sklo: rgba(24, 18, 15, 0.62); --sklo2: rgba(255, 255, 255, 0.08); --text: #fff7ef;
+    --stin: 0 10px 30px rgba(0,0,0,0.35);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #120d0a; color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; touch-action: none; }
+  #scena { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  .skryte { display: none !important; }
+  button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+
+  /* ---------- HUD ---------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+  #hud > * { pointer-events: auto; }
+  .chip { background: var(--sklo); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--sklo2);
+    border-radius: 999px; padding: 6px 12px; font-weight: 700; box-shadow: var(--stin); display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+  #horni { position: absolute; top: max(8px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+    display: flex; gap: 8px; align-items: center; pointer-events: none; }
+  #horni > * { pointer-events: auto; }
+  #casovac { flex: 1; max-width: 340px; margin: 0 auto; }
+  #casovac .bar { height: 8px; background: rgba(255,255,255,0.14); border-radius: 99px; overflow: hidden; width: 100%; }
+  #casovac .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--akcent), var(--akcent2)); border-radius: 99px; transition: width .2s linear; }
+  #casovac .chip { width: 100%; justify-content: space-between; }
+  .tl { background: var(--sklo); border: 1px solid var(--sklo2); border-radius: 14px; padding: 6px 12px; font-weight: 800; font-size: 16px;
+    box-shadow: var(--stin); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .tl:active { transform: scale(0.94); }
+  #deka.hori { background: rgba(255, 77, 77, 0.85); animation: puls .6s infinite alternate; }
+  @keyframes puls { from { transform: scale(1); } to { transform: scale(1.12); } }
+  #jirina { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 46px); left: max(10px, env(safe-area-inset-left)); max-width: min(46vw, 420px);
+    display: flex; gap: 8px; align-items: flex-start; pointer-events: none; }
+  #jirina .av { font-size: 34px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); }
+  #jirina .bub { background: rgba(255, 250, 242, 0.95); color: #3b2a20; border-radius: 4px 18px 18px 18px; padding: 8px 12px; font-weight: 600; font-size: 14px; box-shadow: var(--stin); line-height: 1.3; }
+  #jirina .bub.chyba { background: #ffe1dc; color: #9b1c1c; }
+  #ruka { position: absolute; left: 50%; transform: translateX(-50%); bottom: max(10px, env(safe-area-inset-bottom)); white-space: nowrap; }
+  #navigace { position: absolute; right: max(10px, env(safe-area-inset-right)); top: 50%; transform: translateY(-45%); display: flex; flex-direction: column; gap: 5px;
+    background: var(--sklo); border: 1px solid var(--sklo2); padding: 5px; border-radius: 18px; box-shadow: var(--stin); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  #navigace button { background: transparent; border-radius: 13px; padding: 6px 8px; font-weight: 800; font-size: 14px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; min-width: 64px; }
+  #navigace button b { font-size: 20px; }
+  #navigace button.aktivni { background: linear-gradient(135deg, var(--akcent), var(--akcent2)); color: #2b160b; }
+
+  /* ---------- obrazovky ---------- */
+  .obrazovka { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+    background: radial-gradient(ellipse at center, rgba(18,12,9,0.35), rgba(18,12,9,0.8)); }
+  .obrazovka.cela { align-items: stretch; background: rgba(18,12,9,0.78); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .panel { background: rgba(30, 22, 18, 0.82); border: 1px solid rgba(255,255,255,0.1); border-radius: 26px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); padding: 20px 22px; max-width: 520px; width: 100%; max-height: 100%; overflow: auto; }
+  .panel.siroky { max-width: 980px; display: flex; flex-direction: column; }
+  .hlavicka { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .hlavicka h2 { margin: 0; flex: 1; font-size: 22px; }
+  h1 { margin: 0; font-size: clamp(30px, 6vw, 54px); font-weight: 900; letter-spacing: -1px;
+    background: linear-gradient(135deg, #fff1e0, var(--akcent2) 45%, var(--akcent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .podtitul { opacity: .8; margin: 4px 0 14px; font-weight: 600; }
+  .velke { display: block; width: 100%; padding: 13px 16px; border-radius: 16px; font-weight: 800; font-size: 17px; margin-top: 9px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.08); text-align: left; }
+  .velke.hlavni { background: linear-gradient(135deg, var(--akcent), var(--akcent2)); color: #2b160b; text-align: center; font-size: 19px; box-shadow: 0 8px 24px rgba(255,122,69,.35); }
+  .velke.zelene { background: linear-gradient(135deg, #27ae60, #2ecc71); color: #06260f; text-align: center; }
+  .velke.cervene { background: rgba(255, 77, 77, 0.22); color: #ffb3b3; }
+  .velke:active { transform: scale(0.98); }
+  .radek { display: flex; gap: 9px; } .radek > * { flex: 1; }
+  .menuMrizka { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; align-items: center; max-width: 900px; width: 100%; }
+  @media (max-aspect-ratio: 1/1) { .menuMrizka { grid-template-columns: 1fr; } }
+  .staty { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .seznam { overflow: auto; flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; padding: 2px; }
+  .karta { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); border-radius: 18px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+  .karta .ik { font-size: 34px; }
+  .karta .tx { flex: 1; min-width: 0; }
+  .karta .tx b { display: block; font-size: 16px; }
+  .karta .tx small { opacity: .75; display: block; line-height: 1.3; }
+  .karta .tx .lvl { color: var(--akcent2); font-weight: 800; letter-spacing: 2px; }
+  .kup { background: linear-gradient(135deg, #27ae60, #2ecc71); color: #06260f; border-radius: 12px; padding: 9px 12px; font-weight: 900; white-space: nowrap; }
+  .kup[disabled] { filter: grayscale(1); opacity: .45; }
+  .sekce { grid-column: 1 / -1; margin: 8px 2px 0; font-weight: 900; opacity: .85; text-transform: uppercase; letter-spacing: 1px; font-size: 13px; }
+  .zamceno { opacity: .5; }
+  .vysledekHvezdy { font-size: 46px; text-align: center; letter-spacing: 6px; margin: 4px 0; }
+  table.vys { width: 100%; border-collapse: collapse; margin: 8px 0; } table.vys td { padding: 4px 2px; } table.vys td:last-child { text-align: right; font-weight: 800; }
+  .prepinac { display: flex; justify-content: space-between; align-items: center; padding: 10px 2px; border-bottom: 1px solid rgba(255,255,255,0.06); font-weight: 700; }
+  .prepinac button { padding: 7px 14px; border-radius: 99px; background: rgba(255,255,255,0.12); font-weight: 800; }
+  .prepinac button.zap { background: var(--zelena); color: #06260f; }
+  .seg { display: flex; gap: 4px; } .seg button.zap { background: var(--akcent); color: #2b160b; }
+  #toast { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(20,14,11,.92); padding: 10px 18px; border-radius: 14px; font-weight: 700; box-shadow: var(--stin); z-index: 50; transition: opacity .3s; }
+  .napoveda p { margin: 6px 0; line-height: 1.4; }
+  #nacitani { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 10px; background: #120d0a; z-index: 99; font-weight: 800; }
+  #nacitani .ik { font-size: 64px; animation: puls .7s infinite alternate; }
+</style>
+</head>
+<body>
+<canvas id="scena"></canvas>
+
+<div id="hud" class="skryte">
+  <div id="horni">
+    <span class="chip" id="hDen">Den 1</span>
+    <span class="chip" id="hSrdce">❤️❤️❤️</span>
+    <div id="casovac"><div class="chip"><span id="hCas">0:00</span><div class="bar" style="margin:0 10px"><i id="hCasBar" style="width:100%"></i></div><span id="hHoste">0/0</span></div></div>
+    <span class="chip" id="hPenize">💰 0 Kč</span>
+    <button class="tl" id="deka">🧯 0</button>
+    <span class="chip" id="hRezerva">💪 0</span>
+    <button class="tl" id="pauzaTl">⏸</button>
+  </div>
+  <div id="jirina"><span class="av">👩‍🍳</span><div class="bub" id="hlaska">…</div></div>
+  <div id="ruka" class="chip">🤲 Prázdné ruce</div>
+  <div id="navigace">
+    <button data-pohled="linka"><b>🔪</b>Linka</button>
+    <button data-pohled="okno"><b>🍽️</b>Výdej</button>
+    <button data-pohled="spiz"><b>🥫</b>Spíž</button>
+    <button data-pohled="trouba"><b>♨️</b>Trouby</button>
+  </div>
+</div>
+
+<div id="obrazovka" class="obrazovka skryte"></div>
+<div id="toast" class="skryte"></div>
+<div id="nacitani"><div class="ik">👩‍🍳</div><div>Jiřina rozpaluje plotny…</div></div>
+
+<script src="hra.js"></script>
+</body>
+</html>

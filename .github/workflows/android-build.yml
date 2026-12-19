@@ -17,6 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Testy herní logiky a sestavení 3D hry (three.js)
+        working-directory: web
+        run: |
+          npm ci
+          npm test
+          npm run build
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -28,10 +39,6 @@ jobs:
 
       - name: Sestavit debug a release APK
         run: gradle assembleDebug assembleRelease --no-daemon
-
-      - name: Unit testy (engine, obchod, ukládání)
-        run: gradle testDebugUnitTest --no-daemon
-        continue-on-error: true
 
       - name: Přejmenovat výstupy
         run: |
@@ -48,9 +55,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('build-{0}', github.run_number) }}
-          name: Vaření u Jiřiny ${{ github.ref_type == 'tag' && github.ref_name || format('build {0}', github.run_number) }}
+          name: Vaření u Jiřiny 3D ${{ github.ref_type == 'tag' && github.ref_name || format('build {0}', github.run_number) }}
           body: |
-            Automatický build z větve main.
+            Automatický build z větve main – 3D verze z pohledu kuchaře.
             Stálý odkaz na nejnovější APK:
             https://github.com/${{ github.repository }}/releases/latest/download/vareni-u-jiriny.apk
           files: |

@@ -1,29 +1,31 @@
-# 👩‍🍳 Vaření u Jiřiny
+# 👩‍🍳 Vaření u Jiřiny 3D
 
-Česká mobilní hra pro Android (cooking / time-management). Hosté si objednávají svíčkovou, řízek s bramborovým salátem, kulajdu, ovocné knedlíky, chlebíčky, utopence i moderní avokádový toast nebo kuřecí bowl. Ty bereš suroviny ze spíže, krájíš na prkénku, vaříš na plotýnkách, pečeš v troubě, hlídáš připálení a servíruješ.
+Česká cooking / time-management hra pro Android **ve 3D z pohledu kuchaře**. Rozhlížíš se po kuchyni tažením prstu, bereš suroviny do ruky, krájíš na prkénku, smažíš na plotně, pečeš v troubě, skládáš talíře, točíš pivo a kofolu a podáváš hostům přes výdejní okno.
 
 **Stažení nejnovější verze:** https://github.com/Radimixx/vareni-u-jiriny/releases/latest/download/vareni-u-jiriny.apk
 
 ## Architektura
 
 ```
-app/src/main/java/cz/radimixx/jirina/
-├── MainActivity.kt          – vstup, navigace mezi obrazovkami, snackbar, auto-pauza
-├── data/
-│   ├── Katalog.kt           – suroviny, recepty, stanice, hosté, hlášky Jiřiny
-│   ├── Vylepseni.kt         – obchod (vylepšení + spotřební) a výpočet herních bonusů
-│   ├── Ulozeni.kt           – PostupHrace + JSON (autosave i ruční záloha), Pokladna
-│   └── UlozisteRepo.kt      – DataStore: postup + checkpoint
-├── engine/
-│   ├── DenKonfig.kt         – obtížnost dne (počet hostů, trpělivost, čas, cíle hvězd)
-│   └── HerniEngine.kt       – čistá herní logika jednoho dne, tick(dt) + akce hráče
-├── feedback/ZvukAVibrace.kt – systémové tóny a vibrace
-└── ui/                      – Jetpack Compose obrazovky + HerniViewModel
+web/                         – samotná hra (JavaScript + three.js), sestavuje se esbuildem
+├── src/katalog.js           – suroviny, recepty, nápoje, hosté, obchod, hlášky Jiřiny
+├── src/engine.js            – čistá herní logika (ruka, stanice, talíře, výčep, hosté, ekonomika, postup)
+├── src/svet.js              – 3D svět: kuchyně, jídelna, postavičky, ruce, částice, kamera, raycast
+├── src/modely.js            – procedurální 3D modely surovin (syrové / nakrájené / uvařené / spálené)
+├── src/textury.js           – textury kreslené na canvas (obklad, dřevo, ubrus…)
+├── src/zvuk.js              – syntetizované zvuky (Web Audio) a vibrace
+├── src/ulozeni.js           – autosave, checkpoint, export/import JSON
+├── src/main.js              – herní smyčka, HUD, menu, obchod, nastavení
+└── test/engine.test.js      – testy logiky (node --test)
+app/                         – tenký Android obal v Kotlinu (WebView, ukládání, vibrace, záloha)
 ```
 
-* **Herní smyčka** je oddělená od UI: `HerniEngine` je čistý Kotlin bez Androidu (testovatelný unit testy). UI ho pohání přes `withFrameNanos` (synchronně se snímky displeje) a vykresluje neměnné snímky `StavDne`.
-* **Ukládání:** postup se ukládá automaticky po každé změně, checkpoint po každém vyhraném dni a před importem/smazáním. Ruční záloha = JSON (soubor nebo schránka).
+* Herní logika je oddělená od 3D vykreslování – engine se dá testovat bez grafiky.
+* 3D bez externích modelů: vše je procedurální → APK má jen pár MB.
+* Kvalita grafiky (stíny, rozlišení) se dá přepnout a při sekání se sama sníží.
 
 ## Build
 
-GitHub Actions (`.github/workflows/android-build.yml`) při každém pushi do `main` sestaví debug i release APK, nahraje je jako Artifact a vydá GitHub Release.
+GitHub Actions (`.github/workflows/android-build.yml`) při pushi do `main` spustí testy logiky, sestaví 3D hru, zbuildí debug i release APK a vydá GitHub Release.
+
+Lokálně: `cd web && npm install && npm test && npm run build`, pak hru otevřeš v prohlížeči z `app/src/main/assets/hra/index.html` (přes lokální server).
