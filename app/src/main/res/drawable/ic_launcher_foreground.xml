@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hrnec s poklicí a párou – ikona Vaření u Jiřiny -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- pára -->
+    <path android:strokeColor="#FFFFF4E0" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M44,30 C40,26 48,22 44,18 M54,30 C50,26 58,22 54,18 M64,30 C60,26 68,22 64,18" />
+    <!-- poklice -->
+    <path android:fillColor="#FFF9A825" android:pathData="M32,44 Q54,30 76,44 Z" />
+    <path android:fillColor="#FFF9A825" android:pathData="M51,32 h6 v4 h-6 z" />
+    <!-- hrnec -->
+    <path android:fillColor="#FFFFF4E0" android:pathData="M30,46 h48 v20 q0,12 -12,12 h-24 q-12,0 -12,-12 z" />
+    <!-- ucha -->
+    <path android:fillColor="#FFFFF4E0" android:pathData="M24,50 h6 v6 h-6 z M78,50 h6 v6 h-6 z" />
+    <!-- puntíky jako na babiččině hrnci -->
+    <path android:fillColor="#FFC62828" android:pathData="M42,58 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path android:fillColor="#FFC62828" android:pathData="M54,62 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <path android:fillColor="#FFC62828" android:pathData="M66,58 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+</vector>
